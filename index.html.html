@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Webインベーダー</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #111;
+            color: #fff;
+            font-family: sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        #gameContainer {
+            position: relative;
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        canvas {
+            background-color: #000;
+            border: 2px solid #333;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 3 / 4;
+            max-height: 70vh;
+        }
+        /* スマホ用タッチコントローラー */
+        #controls {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 10px;
+            padding: 0 10px;
+            box-sizing: border-box;
+        }
+        .btn {
+            background-color: #333;
+            color: #fff;
+            border: 2px solid #555;
+            border-radius: 50px;
+            width: 70px;
+            height: 60px;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            active: #666;
+            touch-action: manipulation;
+        }
+        #fireBtn {
+            width: 100px;
+            background-color: #900;
+            border-color: #d00;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        #scoreBoard {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 10px;
+            box-sizing: border-box;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div id="gameContainer">
+    <div id="scoreBoard">
+        <span>SCORE: <span id="score">0</span></span>
+        <span id="status"></span>
+    </div>
+    <canvas id="gameCanvas" width="360" height="480"></canvas>
+    <div id="controls">
+        <div style="display: flex; gap: 10px;">
+            <button class="btn" id="leftBtn">←</button>
+            <button class="btn" id="rightBtn">→</button>
+        </div>
+        <button class="btn" id="fireBtn">FIRE</button>
+    </div>
+</div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const scoreEl = document.getElementById('score');
+const statusEl = document.getElementById('status');
+
+// ゲーム状態
+let score = 0;
+let gameOver = false;
+let gameWon = false;
+
+// プレイヤー
+const player = {
+    x: canvas.width / 2 - 15,
+    y: canvas.height - 30,
+    width: 30,
+    height: 15,
+    speed: 5,
+    dx: 0
+};
+
+// 弾
+let bullets = [];
+let alienBullets = [];
+
+// インベーダー
+const alienRows = 4;
+const alienCols = 7;
+const aliens = [];
+let alienDirection = 1;
+let alienSpeed = 0.5;
+
+for (let r = 0; r < alienRows;
